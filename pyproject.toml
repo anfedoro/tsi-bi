@@ -1,0 +1,17 @@
+[project]
+name = "portfolio-hedge-lab"
+version = "0.1.0"
+description = "An interactive portfolio dashboard for comparing protective-put scenarios at expiry"
+requires-python = ">=3.13"
+dependencies = [
+    "jupyter>=1.1",
+    "ipykernel>=7.0",
+    "pandas>=3.0",
+    "numpy>=2.0",
+    "matplotlib>=3.10",
+    "yfinance>=1.0",
+    "nbformat>=5.10",
+    "nbclient>=0.10",
+    "dash>=4.5.2",
+    "plotly>=7.2.0",
+]

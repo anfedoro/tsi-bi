@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
+data/cache/
+outputs/
+public/
+
+# Local coursework files and personal reflections
+*.pdf
+REFLECTIVE_DIARY*.md
+PROJECT_DIRECTION*.md
+COURSEWORK_BRIEF*.md

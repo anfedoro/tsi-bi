@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Portfolio Hedge Lab</title>
+  <link rel="stylesheet" href="./web/site.css">
+  <script defer src="https://cdn.plot.ly/plotly-basic-4.1.1.min.js"></script>
+  <script type="module" src="./web/site.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <div><h1>Portfolio Hedge Lab</h1><p id="snapshot">Loading historical replay…</p></div>
+    <div class="feed">
+      <label>Market data
+        <select id="mode"><option value="archive">Historical replay</option><option value="latest">Latest Yahoo snapshot</option></select>
+      </label>
+      <button id="refresh" hidden>Check for updates</button>
+      <a href="https://github.com/anfedoro/tsi-bi">Source code ↗</a>
+    </div>
+  </header>
+  <form id="mandate">
+    <label>Reference shock (%)<input id="shock" type="number" step="any" value="-20" required></label>
+    <label>Loss limit at expiry ($)<input id="loss" type="number" step="any" min="0" value="150000" required></label>
+    <label>Entry budget ($)<input id="budget" type="number" step="any" min="0" value="10000" required></label>
+    <button type="reset">Reset</button>
+  </form>
+  <nav aria-label="Dashboard views">
+    <button data-view="decision" aria-pressed="true">Decision</button>
+    <button data-view="exposure">Exposure</button>
+    <button data-view="history">Price history</button>
+    <button data-view="holdings">Holdings</button>
+    <button data-view="sources">Data &amp; method</button>
+  </nav>
+  <p id="error" role="alert" hidden></p>
+  <section id="decision">
+    <div id="summary" role="status" hidden><h2></h2><p></p></div>
+    <div class="columns">
+      <article><h2>Mandate checks</h2><div id="checks"></div>
+        <p>Half target halves the requested share coverage before rounding down to whole contracts. Tests apply to the selected shock at expiry.</p>
+      </article>
+      <article><h2>Expiry P&amp;L across shocks</h2><div class="plot" id="curve"></div>
+        <p>Markers show the selected shock. Only choices within budget appear on the chart.</p>
+      </article>
+    </div>
+  </section>
+  <section id="exposure" hidden><article><h2>Sources of portfolio volatility</h2>
+    <div class="columns"><div class="plot" id="risk"></div><div id="groups"></div></div>
+    <p>Historical volatility contributions use daily adjusted returns at the chosen weights. Cash contributes zero. TSLA belongs to the Technology stress group here. Yahoo classifies it as Consumer Cyclical.</p>
+  </article></section>
+  <section id="history" hidden><article>
+    <label>Unhedged portfolio value
+      <select id="period"><option id="session" value="session" disabled>Latest session</option><option value="1">1 month</option><option value="6" selected>6 months</option><option value="all">All daily data</option></select>
+    </label>
+    <p id="performance"></p><div class="plot" id="prices"></div>
+    <p>Buy and hold from the first date shown, using adjusted closes and a fixed cash reserve.</p>
+  </article></section>
+  <section id="holdings" hidden><div class="columns">
+    <article><h2>Equity allocation</h2><p id="capital"></p><div class="fields" id="weights"></div>
+      <h2>Target share coverage</h2><div class="fields" id="coverage"></div>
+    </article>
+    <article><h2>Proposed put contracts</h2><div id="contracts"></div>
+      <p>Each contract covers 100 shares. The table includes over-budget proposals.</p>
+    </article>
+  </div></section>
+  <section id="sources" hidden><div class="columns">
+    <article><h2>Equity closes</h2><div id="equities"></div><p id="observations"></p></article>
+    <article><h2>Protective puts</h2><div id="quotes"></div><p id="method"></p>
+      <p>Expiry payoff per covered share equals the positive part of strike minus stressed price. Future dividends, financing, taxes and exit fees are excluded.</p>
+      <p>Yahoo Finance via yfinance. The latest snapshot updates periodically during US trading hours. Prices can be delayed.</p>
+      <p>This scenario model uses assumed group responses and observed quotes. The historical covariance estimates volatility contributions. No forecast is trained.</p>
+    </article>
+  </div></section>
+  <noscript>Enable JavaScript to calculate scenarios.</noscript>
+</main>
+</body>
+</html>
