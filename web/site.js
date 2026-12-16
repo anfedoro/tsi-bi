@@ -259,7 +259,8 @@ async function start() {
     };
   }
   el("mandate").onsubmit = event => event.preventDefault();
-  el("mandate").onreset = () => queueMicrotask(render);
+  // The browser restores default values after dispatching the reset event.
+  el("mandate").onreset = () => requestAnimationFrame(render);
   document.querySelectorAll("input").forEach(control=>control.oninput=render);
   el("period").onchange = render;
   el("mode").onchange = () => {
