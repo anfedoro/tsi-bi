@@ -91,8 +91,11 @@ def option_quotes(spots, market_day, today):
 
 def fetch_market():
     yf.set_tz_cache_location(str(CACHE))
+    # Initialize yfinance's shared SQLite files before concurrent reads on a fresh runner.
+    first, *remaining = POSITIONS.index
+    series = [prices(first)]
     with ThreadPoolExecutor(max_workers=3) as pool:
-        series = list(pool.map(prices, POSITIONS.index))
+        series.extend(pool.map(prices, remaining))
     daily, bars = [pd.concat(cols, axis=1, join="inner").dropna() for cols in zip(*series)]
     if bars.empty or any(intra.index[-1].date() != bars.index[-1].date() for _, intra in series):
         raise ValueError("No shared latest session for the portfolio equities.")
