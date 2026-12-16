@@ -11,3 +11,6 @@ public/
 REFLECTIVE_DIARY*.md
 PROJECT_DIRECTION*.md
 COURSEWORK_BRIEF*.md
+
+# Published TSI presentation only
+!web/Hedge-Lab-TSI.pdf

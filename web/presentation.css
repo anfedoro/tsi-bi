@@ -1,0 +1,78 @@
+:root {
+  font:100%/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  color:#152f46;--navy:#1f466f;--blue:#2479b0;--accent:#006b5d;
+  --stripe:linear-gradient(to right,var(--navy) 50%,var(--blue) 50%);
+  --gutter:max(5vw, (100vw - 1380px)/2);
+}
+* {box-sizing:border-box}
+body {display:flex;flex-direction:column;min-height:100dvh;margin:0}
+body:before {content:"";height:1.55dvh;background:var(--stripe)}
+header,footer,nav {display:flex;align-items:center;justify-content:space-between;font-size:clamp(1rem,1.45vw,1.5rem);gap:16px}
+header,nav,main {margin-inline:var(--gutter)}
+header {font-weight:650;color:var(--navy);border-bottom:1px solid #c5d6e0;min-height:11dvh}
+header img {width:clamp(114px,16vw,23dvh);height:auto}
+main,article {flex:1;display:flex;flex-direction:column}
+[hidden]{display:none}
+article {padding:clamp(12px,2.4dvh,38px) 0 0;gap:clamp(8px,1.45dvh,22px)}
+.topic {font-size:clamp(1.05rem,1.7vw,1.7rem);font-weight:700;color:var(--accent)}
+h1,p {margin:0}
+h1 {font-size:clamp(1.9rem,min(4.2vw,6.45dvh),4.4rem);line-height:1.1;letter-spacing:-.04em;outline:none}
+.point {display:flex;align-items:baseline;gap:.65em;font-size:clamp(1.08rem,min(2.03vw,3.35dvh),2.1rem)}
+.point:before {content:"";background:var(--accent);width:.4em;height:.4em;flex:none;transform:translateY(-.1em)}
+small {font-size:1rem;color:#425669}
+a {color:var(--navy);text-underline-offset:.2em}
+a:focus-visible,button:focus-visible {outline:3px solid #aa480b;outline-offset:3px}
+.diagram {flex:1;display:grid;align-items:center;text-decoration:none;min-height:130px;color:inherit;border-radius:10px}
+.diagram:hover {background:#f4f8fa}
+.diagram svg {display:block;width:100%;height:clamp(130px,32dvh,460px)}
+.metrics {display:flex;font-size:clamp(1rem,min(2.15vw,3.2dvh),2.15rem)}
+.metrics>div {display:grid;flex:1;gap:.3em;padding-left:2.5%}
+.metrics>div+div {border-left:2px solid #d5e0e9}
+.metrics strong {font-size:clamp(1.8rem,min(4.7vw,7.2dvh),5.4rem);line-height:1.2;color:var(--accent);letter-spacing:-.04em}
+.bars {position:relative;font-size:clamp(1rem,min(2vw,3.2dvh),2.1rem);font-weight:600;display:grid;gap:2.6dvh;padding-block:2.5dvh}
+.bars>div:not(.marker) {display:grid;grid-template-columns:24% 58% 18%;align-items:center}
+.bars b{text-align:right}
+.rail {background:#ebf0f4;height:1.4em}
+.rail i {display:block;height:100%}
+.bars:has(.marker){margin-top:1.4em}
+.marker {position:absolute;left:67.5%;inset-block:0;border-left:3px dashed #8d3f0b}
+.marker span {position:absolute;top:-1.3em;white-space:nowrap;transform:translateX(-50%);color:#8d3f0b;font-size:.95em}
+.demo {font-size:clamp(1rem,1.6vw,1.5rem);font-weight:650;align-self:start;padding:9px 16px;color:white;background:var(--navy);border-radius:7px;text-decoration:none}
+.demo:hover {background:#006b5d}
+nav {padding-block:1.5dvh;color:#41596b;font-size:clamp(1rem,1.4vw,1.4rem)}
+nav span {margin-right:auto}
+button {border:1px solid #8199ad;border-radius:8px;color:var(--navy);background:white;cursor:pointer;font-size:1.5rem;padding:4px 16px}
+button:disabled {opacity:.45}
+button:hover:enabled {background:#e5f1f8}
+footer {background:var(--stripe);color:white;padding:1.2dvh var(--gutter);font-size:clamp(1rem,1.3vw,1.35rem)}
+footer span:nth-child(2){margin-right:12vw}
+@media(max-width:700px){
+  header,nav,footer{gap:8px}
+  footer span:nth-child(2){margin:0}
+  footer span:last-child{display:none}
+  .metrics {display:grid;gap:2.6dvh}
+  .metrics>div {grid-template-columns:46% 1fr;align-items:center;padding:0}
+  .metrics>div+div {border:0}
+  .metrics strong{font-size:clamp(1.5rem,6.5vw,2rem)}
+  .bars>div:not(.marker){grid-template-columns:30% 43% 27%}
+  .marker {left:62.25%}
+  .diagram svg{height:auto}
+  nav{flex-wrap:wrap}
+  nav span{display:none}
+  button{padding:4px 11px}
+  .point{font-size:1.05rem}
+  h1{font-size:1.7rem}
+  .bars {font-size:.95rem}
+  .topic{font-size:1rem}
+  article{gap:10px}
+}
+@media(max-height:650px) and (min-width:701px){
+  article{gap:6px;padding-top:7px}
+  .diagram svg{height:27dvh}
+  header img{max-height:10dvh;width:auto}
+  nav{padding-block:4px}
+}
+@media(forced-colors:active){
+  .rail i{background:CanvasText!important;forced-color-adjust:none}
+}
+.marker {box-shadow:0 0 0 1px white}

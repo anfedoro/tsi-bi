@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Portfolio Hedge Lab | TSI</title>
+  <link rel="stylesheet" href="presentation.css">
+</head>
+<body>
+  <header><span>Business Intelligence and Data Visualisation</span><img src="tsi.png" alt="Transport and Telecommunication Institute"></header>
+  <main>
+    <article id="slide-1" aria-labelledby="heading-1">
+      <div class="topic">Portfolio Hedge Lab</div>
+      <h1 id="heading-1" tabindex="-1">Can the client keep all six stocks?</h1>
+      <p class="point">A portfolio manager wants to limit losses without selling shares by 20 Nov 2026.</p>
+      <a class="diagram" href="../?from=1#decision" aria-label="View the client scenario via chart" aria-describedby="visual-1"><div id="visual-1"><div class="metrics"><div><strong>$1 million</strong><span>Client portfolio</span></div><div><strong>$150,000</strong><span>Loss limit</span></div><div><strong>$10,000</strong><span>Hedge budget</span></div></div></div></a>
+      <p class="point">At a 20% drop, which strategy meets both limits at the lowest cost?</p>
+
+      <a class="demo" href="../?from=1#decision">View the client scenario <span aria-hidden="true">&#8594;</span></a>
+    </article><article id="slide-2" aria-labelledby="heading-2" hidden>
+      <div class="topic">Observed history</div>
+      <h1 id="heading-2" tabindex="-1">A 2.3% gain hid an 8.0% drawdown</h1>
+      <p class="point">A closing balance alone would hide the fall from May to July.</p>
+      <a class="diagram" href="../?from=2#history" aria-label="Explore price history via chart" aria-describedby="visual-2"><div id="visual-2"><svg role="img" aria-label="Portfolio value from April to October, showing the May peak and July low" viewBox="0 0 860 190"><path d="M18 112.7H828" stroke="#41596b" stroke-dasharray="4 4"/><polyline points="18.00,112.70 24.43,117.98 30.86,137.68 37.29,131.20 43.71,123.22 50.14,118.49 56.57,112.37 63.00,109.88 69.43,123.26 75.86,115.43 82.29,110.70 88.71,118.42 95.14,115.11 101.57,99.48 108.00,94.07 114.43,78.50 120.86,59.64 127.29,61.58 133.71,42.60 140.14,30.22 146.57,64.06 153.00,80.28 159.43,79.83 165.86,71.63 172.29,68.40 178.71,64.81 185.14,66.06 191.57,61.71 198.00,61.03 204.43,74.66 210.86,86.42 217.29,72.75 223.71,87.30 230.14,77.98 236.57,104.08 243.00,100.22 249.43,107.41 255.86,121.25 262.29,104.98 268.71,98.05 275.14,86.64 281.57,93.54 288.00,108.69 294.43,100.15 300.86,100.08 307.29,116.92 313.71,116.69 320.14,128.53 326.57,113.11 333.00,89.77 339.43,81.28 345.86,81.99 352.29,78.60 358.71,69.29 365.14,67.78 371.57,69.68 378.00,68.10 384.43,58.09 390.86,69.74 397.29,62.28 403.71,63.06 410.14,62.07 416.57,73.36 423.00,87.65 429.43,75.44 435.86,64.49 442.29,97.62 448.71,91.50 455.14,105.48 461.57,101.85 468.00,119.29 474.43,122.62 480.86,133.29 487.29,127.41 493.71,112.63 500.14,108.25 506.57,111.00 513.00,96.18 519.43,108.47 525.86,106.33 532.29,102.19 538.71,88.77 545.14,87.38 551.57,88.41 558.00,85.90 564.43,75.05 570.86,90.54 577.29,88.37 583.71,97.19 590.14,90.60 596.57,96.79 603.00,75.57 609.43,88.99 615.86,77.00 622.29,76.56 628.71,64.39 635.14,40.73 641.57,62.25 648.00,64.28 654.43,72.44 660.86,75.95 667.29,71.98 673.71,85.11 680.14,88.40 686.57,86.12 693.00,66.92 699.43,68.37 705.86,57.21 712.29,54.40 718.71,66.75 725.14,72.71 731.57,70.72 738.00,77.14 744.43,89.07 750.86,86.91 757.29,90.01 763.71,75.07 770.14,68.87 776.57,59.79 783.00,60.58 789.43,66.95 795.86,62.79 802.29,60.76 808.71,70.99 815.14,76.69 821.57,85.23 828.00,85.43" fill="none" stroke="#006b5d" stroke-width="3"/><text x="18.0" y="178" font-size="16" fill="#152f46" font-weight="bold">17 Apr</text><text x="105.14285714285714" y="20" font-size="16" fill="#152f46" font-weight="bold">$1,068,169</text><text x="438.85714285714283" y="167" font-size="16" fill="#152f46" font-weight="bold">$982,984</text><text x="776.0" y="178" font-size="16" fill="#152f46" font-weight="bold">16 Oct</text></svg></div></a>
+      <p class="point">I used a line so the manager can follow the decline and the recovery.</p>
+
+      <a class="demo" href="../?from=2#history">Explore price history <span aria-hidden="true">&#8594;</span></a>
+    </article><article id="slide-3" aria-labelledby="heading-3" hidden>
+      <div class="topic">Risk concentration</div>
+      <h1 id="heading-3" tabindex="-1">Technology drives 90.5% of volatility</h1>
+      <p class="point">The manager needs to know where to review protection first.</p>
+      <a class="diagram" href="../?from=3#exposure" aria-label="Compare risk groups via chart" aria-describedby="visual-3"><div id="visual-3"><div class="bars"><div><span>Share of capital</span><div class="rail"><i style="width:53.349999999999994%;background:#496583"></i></div><b>53.4%</b></div><div><span>Share of volatility</span><div class="rail"><i style="width:90.45%;background:#006b5d"></i></div><b>90.5%</b></div></div></div></a>
+      <p class="point">I grouped the bars on one scale so the gap is visible without doing the maths.</p>
+
+      <a class="demo" href="../?from=3#exposure">Compare risk groups <span aria-hidden="true">&#8594;</span></a>
+    </article><article id="slide-4" aria-labelledby="heading-4" hidden>
+      <div class="topic">Stress test</div>
+      <h1 id="heading-4" tabindex="-1">How does a 20% drop affect each group?</h1>
+      <p class="point">Together, these assumed price changes cost the unhedged portfolio $190,120.</p>
+      <a class="diagram" href="../?from=4&amp;chart=curve#decision" aria-label="Explore all shocks via chart" aria-describedby="visual-4"><div id="visual-4"><div class="metrics"><div><strong>-25%</strong><span>Technology</span></div><div><strong>-12%</strong><span>Utilities</span></div><div><strong>-15%</strong><span>Healthcare</span></div></div></div></a>
+      <p class="point">Move the shock slider. Each marker follows the chosen scenario on its curve.</p>
+
+      <a class="demo" href="../?from=4&amp;chart=curve#decision">Explore all shocks <span aria-hidden="true">&#8594;</span></a>
+    </article><article id="slide-5" aria-labelledby="heading-5" hidden>
+      <div class="topic">Hedge comparison</div>
+      <h1 id="heading-5" tabindex="-1">Only target cover meets both limits</h1>
+      <p class="point">At a 20% drop, only the $8,898 hedge keeps the loss below $150,000.</p>
+      <a class="diagram" href="../?from=5#decision" aria-label="Compare strategies via chart" aria-describedby="visual-5"><div id="visual-5"><div class="bars"><div><span>No hedge</span><div class="rail"><i style="width:95.06%;background:#496583"></i></div><b>$190,120</b></div><div><span>Half target</span><div class="rail"><i style="width:83.9645%;background:#496583"></i></div><b>$167,929</b></div><div><span>Target cover</span><div class="rail"><i style="width:69.799%;background:#006b5d"></i></div><b>$139,598</b></div><div class="marker"><span>$150k limit</span></div></div></div></a>
+      <p class="point">I labelled the bars and marked the limit so the comparison works without colour.</p>
+
+      <a class="demo" href="../?from=5#decision">Compare strategies <span aria-hidden="true">&#8594;</span></a>
+    </article><article id="slide-6" aria-labelledby="heading-6" hidden>
+      <div class="topic">Residual risk</div>
+      <h1 id="heading-6" tabindex="-1">Protection saves $50,522 at a 20% drop</h1>
+      <p class="point">At expiry, the puts pay when covered shares fall below their strike prices.</p>
+      <a class="diagram" href="../?from=6&amp;shock=-40#decision" aria-label="Test a 40% drop via chart" aria-describedby="visual-6"><div id="visual-6"><div class="metrics"><div><strong>$59,420</strong><span>Put payout</span></div><div><strong>-$8,898</strong><span>Premiums and fees</span></div><div><strong>$50,522</strong><span>Net protection</span></div></div></div></a>
+      <p class="point">At a 40% drop, the same portfolio still loses $244,640. The limit fails.</p>
+
+      <a class="demo" href="../?from=6&amp;shock=-40#decision">Test a 40% drop <span aria-hidden="true">&#8594;</span></a>
+    </article><article id="slide-7" aria-labelledby="heading-7" hidden>
+      <div class="topic">Budget sensitivity</div>
+      <h1 id="heading-7" tabindex="-1">A smaller budget changes the decision</h1>
+      <p class="point">Keep the loss limit and the 20% shock fixed. Change only the budget.</p>
+      <a class="diagram" href="../?from=7&amp;budget=5000#decision" aria-label="Test a $5,000 budget via chart" aria-describedby="visual-7"><div id="visual-7"><div class="metrics"><div><strong>$10,000</strong><span>Target cover qualifies</span></div><div><strong>$5,000</strong><span>No strategy qualifies</span></div></div></div></a>
+      <p class="point">I put the verdict first. The manager sees when to revisit the budget with the client.</p>
+
+      <a class="demo" href="../?from=7&amp;budget=5000#decision">Test a $5,000 budget <span aria-hidden="true">&#8594;</span></a>
+    </article><article id="slide-8" aria-labelledby="heading-8" hidden>
+      <div class="topic">Market update</div>
+      <h1 id="heading-8" tabindex="-1">Does the same hedge still fit today?</h1>
+      <p class="point">Check the market date and the option price basis before using the result.</p>
+      <a class="diagram" href="../?from=8&amp;mode=latest#decision" aria-label="Check latest Yahoo data via chart" aria-describedby="visual-8"><div id="visual-8"><div class="metrics"><div><strong>Replay</strong><span>16 Oct 2026 prices</span></div><div><strong>Yahoo</strong><span>Latest available session</span></div></div></div></a>
+      <p class="point">New premiums can change the verdict. The last trade only estimates the entry price.</p>
+<small>Sources include Yahoo Finance via yfinance, Fidelity Protective Put and TSI course lectures.</small>
+      <a class="demo" href="../?from=8&amp;mode=latest#decision">Check latest Yahoo data <span aria-hidden="true">&#8594;</span></a>
+    </article>
+  </main>
+  <nav aria-label="Slide controls">
+    <span>Andrei Fedorov</span>
+    <a href="Hedge-Lab-TSI.pdf" download>Download PDF</a>
+    <button id="prev" aria-label="Previous slide">&#8592;</button>
+    <output id="page" aria-label="Slide number">1 / 8</output>
+    <button id="next" aria-label="Next slide">&#8594;</button>
+  </nav>
+  <footer><span>16 Dec 2026</span><span>Riga, Latvia</span><span>Portfolio Hedge Lab</span></footer>
+  <script src="presentation.js"></script>
+</body>
+</html>

@@ -4,76 +4,99 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Portfolio Hedge Lab</title>
-  <link rel="stylesheet" href="./web/site.css">
+  <link rel="stylesheet" href="./web/site.css?v=4">
   <script defer src="https://cdn.plot.ly/plotly-basic-4.1.1.min.js"></script>
-  <script type="module" src="./web/site.js?v=3"></script>
+  <script type="module" src="./web/site.js?v=4"></script>
 </head>
 <body>
-<main>
-  <header>
-    <div><h1>Portfolio Hedge Lab</h1><p id="snapshot">Loading historical replay…</p></div>
-    <div class="feed">
-      <label>Market data
-        <select id="mode"><option value="archive">Historical replay</option><option value="latest">Latest Yahoo snapshot</option></select>
-      </label>
-      <button id="refresh" hidden>Check for updates</button>
-      <a href="https://github.com/anfedoro/tsi-bi">Source code ↗</a>
-    </div>
-  </header>
-  <form id="mandate">
-    <label>Reference shock (%)<input id="shock" type="number" step="any" value="-20" required></label>
-    <label>Loss limit at expiry ($)<input id="loss" type="number" step="any" min="0" value="150000" required></label>
-    <label>Entry budget ($)<input id="budget" type="number" step="any" min="0" value="10000" required></label>
-    <button type="reset">Reset</button>
-  </form>
-  <nav aria-label="Dashboard views">
+<header><div class="wrap top">
+  <div class="brand"><svg aria-hidden="true" width="36" height="38" viewBox="0 0 36 38">
+    <path fill="#007560" d="M2 5 18 0l16 5v10q0 14-16 23Q2 29 2 15Z"/>
+    <path d="M8 21l7-7 5 5 8-9" fill="none" stroke="white" stroke-width="3"/>
+  </svg>Hedge Lab</div>
+  <nav aria-label="Portfolio views">
     <button data-view="decision" aria-pressed="true">Decision</button>
-    <button data-view="exposure">Exposure</button>
-    <button data-view="history">Price history</button>
-    <button data-view="holdings">Holdings</button>
-    <button data-view="sources">Data &amp; method</button>
+    <button data-view="exposure" aria-pressed="false">Exposure</button>
+    <button data-view="history" aria-pressed="false">Price history</button>
   </nav>
-  <p id="error" role="alert" hidden></p>
-  <section id="decision">
-    <div id="summary" role="status" hidden><h2></h2><p></p></div>
-    <div class="columns">
-      <article><h2>Mandate checks</h2><div id="checks"></div>
-        <p>Half target halves the requested share coverage before rounding down to whole contracts. Tests apply to the selected shock at expiry.</p>
-      </article>
-      <article><h2>Expiry P&amp;L across shocks</h2><div class="plot" id="curve"></div>
-        <p>Markers show the selected shock. Only choices within budget appear on the chart.</p>
-      </article>
+  <div class="tools">
+    <select id="mode" aria-label="Market data" disabled>
+      <option value="archive">Historical replay</option><option value="latest">Latest Yahoo snapshot</option>
+    </select>
+    <button id="edit" aria-haspopup="dialog" disabled><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="white" stroke="currentColor" stroke-width="1.7"><path d="M2 6h16M2 14h16"/><circle cx="7" cy="6" r="2.5"/><circle cx="13" cy="14" r="2.5"/></svg>Edit portfolio</button>
+  </div>
+</div></header>
+<main class="wrap">
+  <div id="summary" role="status" aria-atomic="true">
+    <h1 id="headline">Loading portfolio...</h1><p id="note"></p>
+  </div>
+  <section id="decision" aria-labelledby="outcome" hidden>
+    <div class="title"><h2 id="outcome">Loss at expiry</h2>
+      <div class="switch" role="group" aria-label="Compare scenarios">
+        <button id="selected" aria-pressed="true">Selected shock</button>
+        <button id="all" aria-pressed="false">All shocks</button>
+      </div>
     </div>
+    <div id="comparison" class="visual"></div>
+    <div id="curve" class="visual" hidden role="img"></div>
+    <form id="mandate">
+      <div class="shock">
+        <label for="shock">Market shock (%)</label>
+        <input id="shock" type="number" step="any" value="-20" required>
+        <input id="slide" type="range" aria-label="Market shock slider (%)" min="-40" max="30" step="0.5" value="-20">
+      </div>
+      <label>Loss limit ($)<input id="loss" type="number" step="any" min="0" value="150000" required></label>
+      <label>Entry budget ($)<input id="budget" type="number" step="any" min="0" value="10000" required></label>
+      <button type="reset">Reset</button>
+    </form>
   </section>
-  <section id="exposure" hidden><article><h2>Sources of portfolio volatility</h2>
-    <div class="columns"><div class="plot" id="risk"></div><div id="groups"></div></div>
-    <p>Historical volatility contributions use daily adjusted returns at the chosen weights. Cash contributes zero. TSLA belongs to the Technology stress group here. Yahoo classifies it as Consumer Cyclical.</p>
-  </article></section>
-  <section id="history" hidden><article>
-    <label>Unhedged portfolio value
-      <select id="period"><option id="session" value="session" disabled>Latest session</option><option value="1">1 month</option><option value="6" selected>6 months</option><option value="all">All daily data</option></select>
-    </label>
-    <p id="performance"></p><div class="plot" id="prices"></div>
-    <p id="history-note"></p>
-  </article></section>
-  <section id="holdings" hidden><div class="columns">
-    <article><h2>Equity allocation</h2><p id="capital"></p><div class="fields" id="weights"></div>
-      <h2>Target share coverage</h2><div class="fields" id="coverage"></div>
-    </article>
-    <article><h2>Proposed put contracts</h2><div id="contracts"></div>
-      <p>Each contract covers 100 shares. The table includes over-budget proposals.</p>
-    </article>
-  </div></section>
-  <section id="sources" hidden><div class="columns">
-    <article><h2>Equity prices and scenario</h2><div id="equities"></div><p id="observations"></p>
-      <p id="breakdown"></p></article>
-    <article><h2>Protective puts</h2><div id="quotes"></div><p id="method"></p>
-      <p>Expiry payoff per covered share equals the positive part of strike minus stressed price. Future dividends, financing, taxes and exit fees are excluded.</p>
-      <p>Yahoo Finance via yfinance. The latest snapshot updates periodically during US trading hours. Prices can be delayed.</p>
-      <p>This scenario model uses assumed group responses and observed quotes. The historical covariance estimates volatility contributions. No forecast is trained.</p>
-    </article>
-  </div></section>
+  <section id="exposure" aria-labelledby="ex-title" hidden>
+    <div class="title"><h2 id="ex-title">Capital and volatility by group</h2></div>
+    <div id="groups" class="visual"></div>
+  </section>
+  <section id="history" aria-labelledby="history-title" hidden>
+    <div class="title">
+      <h2 id="history-title">Unhedged portfolio value</h2>
+      <select aria-label="History period" id="period"><option id="session" value="session" disabled>Latest session</option><option value="1">1 month</option><option value="6" selected>6 months</option><option value="all">All daily data</option></select>
+    </div>
+    <div id="prices" class="visual" role="img"></div>
+  </section>
+  <footer>
+    <div><span id="snapshot"></span> <button class="link" id="refresh" hidden>Check for updates</button></div>
+    <div class="links"><a id="present" href="./web/presentation.html#1">Presentation</a><a href="https://github.com/anfedoro/tsi-bi">Source code</a><button class="link" id="info" aria-haspopup="dialog" disabled>Data &amp; method</button></div>
+  </footer>
   <noscript>Enable JavaScript to calculate scenarios.</noscript>
 </main>
+<dialog id="portfolio" aria-labelledby="ptitle">
+  <form id="allocation">
+    <div class="title"><h2 id="ptitle">Edit portfolio</h2><button type="button" class="link" data-close>Cancel</button></div>
+    <p id="capital"></p>
+    <fieldset><legend>Equity weights (%)</legend><div class="fields" id="weights"></div></fieldset>
+    <p id="total" role="status"></p>
+    <fieldset><legend>Shares to protect (%)</legend><div class="fields" id="coverage"></div></fieldset>
+    <div class="actions"><button type="reset">Restore defaults</button><button type="submit" class="primary">Apply changes</button></div>
+  </form>
+</dialog>
+<dialog id="details" aria-labelledby="mtitle">
+  <div class="title"><h2 id="mtitle">Data &amp; method</h2><button data-close>Close</button></div>
+  <p id="source"></p>
+  <p id="observations"></p>
+  <details id="numbers"><summary>Chart values</summary><div id="values"></div></details>
+  <details><summary>Stocks and stress assumptions</summary>
+    <p>Each stock moves by the market shock times its group response. These are assumptions. Yahoo classifies TSLA as Consumer Cyclical. This scenario groups it with Technology.</p>
+    <div id="equities"></div>
+  </details>
+  <details id="puts"><summary>Put prices and contracts</summary>
+    <div id="quotes"></div><p id="method"></p>
+    <div id="contracts"></div>
+    <p>Half target halves the requested share coverage before rounding down to whole contracts. Each contract covers 100 shares.</p>
+  </details>
+  <details id="math"><summary>How the decision works</summary>
+    <p>The lowest-cost tested choice that meets both limits at the selected shock wins. Each put pays the excess of its strike over the stressed stock price, if positive, at expiry.</p>
+    <div id="breakdown"></div>
+    <p>Future dividends, financing, taxes and exit fees are excluded. This scenario model does not forecast prices.</p>
+  </details>
+  <p><a href="https://github.com/anfedoro/tsi-bi">Source code on GitHub</a></p>
+</dialog>
 </body>
 </html>

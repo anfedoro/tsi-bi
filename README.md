@@ -4,11 +4,19 @@ A decision dashboard for a portfolio manager comparing equity protection against
 
 ## Open the interactive website
 
-[Portfolio Hedge Lab on GitHub Pages](https://anfedoro.github.io/tsi-bi/) runs directly in a browser. Select **Historical replay** or **Latest Yahoo snapshot**, change the budget, then compare the three strategies. **Holdings** edits the allocation and coverage. **Exposure** shows historical risk contributions. **Price history** follows an unhedged allocation. **Data & method** explains the price inputs and assumptions.
+[Portfolio Hedge Lab on GitHub Pages](https://anfedoro.github.io/tsi-bi/) runs directly in a browser. Select **Historical replay** or **Latest Yahoo snapshot**, change the budget, then compare the three strategies. **Edit portfolio** changes the allocation and coverage. Switch between **Selected shock** for losses and costs and **All shocks** for the three payoff curves, including over-budget proposals. **Exposure** shows historical risk contributions. **Price history** follows an unhedged allocation. **Data & method** explains the price inputs and assumptions.
+
+## Present the case
+
+[Open the eight slides](https://anfedoro.github.io/tsi-bi/web/presentation.html#1) or [download the PDF](https://anfedoro.github.io/tsi-bi/web/Hedge-Lab-TSI.pdf). Use the left and right arrow keys or the slide buttons. Click any chart to open its demonstration. **Back to slide** returns to the same point in the talk. Slides 1-7 use the archived case. Slide 8 opens the latest available market snapshot.
+
+Run `uv run build_presentation.py` to recreate both versions from the shared slide content and the archived price series. The TSI logo and two-tone bands follow the university presentation template.
+
+## Website data
 
 The website runs the scenario equations in `web/model.mjs`. Its GitHub Actions workflow requests new Yahoo data every 15 minutes on weekdays between 13:07 and 21:52 UTC. Runs can be delayed. **Check for updates** reads the latest published snapshot. The page also checks for updates every five minutes while visible in Yahoo mode. The market bar time and retrieval time identify the data actually displayed. Scheduled failures leave the last successful deployment in place.
 
-The local Python app can request Yahoo prices directly. Both versions use a hypothetical client mandate, historical covariance and deterministic expiry payoffs. There is no trained forecasting model. In **Data & method**, change the reference shock to follow the calculation from stock prices to the target hedge's net result.
+The local Python app can request Yahoo prices directly. Both versions use a hypothetical client mandate, historical covariance and deterministic expiry payoffs. There is no trained forecasting model. Change the shock on **Decision** and open **Data & method** to follow the calculation from stock prices to the target hedge's net result.
 
 Both dashboards select the nearest usable standard put within 5% of the target strike at the first common expiry at least 30 days ahead. If Yahoo reports no usable ask for that strike, the last trade from the same New York session serves as an estimate. The dashboard identifies these estimates. They may differ from executable prices. When a matching option is missing, the website updates equity history and exposure but withholds the hedge comparison.
 
