@@ -45,6 +45,30 @@ def pack(frame, fmt):
             "values": frame.round(6).values.tolist()}
 
 
+def select_put(frame, symbol, expiry, spot, market_day):
+    """Keep the requested protection level even when Yahoo omits bid/ask."""
+    target = spot * POSITIONS.loc[symbol, "strike_ratio"]
+    prefix = symbol + expiry.replace("-", "")[2:] + "P"
+    valid = frame.loc[(frame.contractSize == "REGULAR") & (frame.currency == "USD")
+                      & frame.contractSymbol.str.startswith(prefix)
+                      & ((frame.strike - target).abs() <= 0.05 * target)].copy()
+    valid["distance"] = (valid.strike - target).abs()
+    for row in valid.sort_values(["distance", "strike"]).itertuples():
+        quoted = (np.isfinite([row.ask, row.bid]).all()
+                  and 0 <= row.bid <= row.ask and 0 < row.ask <= row.strike)
+        if not quoted and not (pd.notna(row.lastTradeDate)
+                               and row.lastTradeDate.tz_convert(EASTERN).date() == market_day
+                               and 0 < row.lastPrice <= row.strike):
+            continue
+        return dict(contractSymbol=row.contractSymbol, expiry=expiry, strike=float(row.strike),
+                    bid=float(row.bid) if quoted else None, ask=float(row.ask) if quoted else None,
+                    premium=float(row.ask if quoted else row.lastPrice),
+                    basis="Ask" if quoted else "Last trade",
+                    trade_utc=None if quoted else row.lastTradeDate.isoformat(),
+                    fetched_utc=datetime.now(timezone.utc).isoformat())
+    raise ValueError(f"{symbol}: no ask or same-session trade within 5% of the target strike.")
+
+
 def option_quotes(spots, market_day, today):
     tickers = {s: yf.Ticker(s) for s in PUTS.index}
     earliest = today + timedelta(days=30)
@@ -61,16 +85,7 @@ def option_quotes(spots, market_day, today):
         frame = chain.puts
         if frame is None or frame.empty:
             raise ValueError(f"{symbol}: empty put chain.")
-        valid = frame.loc[(frame.contractSize == "REGULAR") & (frame.currency == "USD")
-                          & np.isfinite(frame[["strike","ask","bid"]]).all(axis=1)
-                          & (frame.strike > 0) & (frame.ask > 0) & (frame.bid >= 0)
-                          & (frame.ask >= frame.bid)].copy()
-        if valid.empty:
-            raise ValueError(f"{symbol}: no valid bid/ask for a standard USD put.")
-        valid["distance"] = (valid.strike - spots[symbol] * POSITIONS.loc[symbol, "strike_ratio"]).abs()
-        row = valid.sort_values(["distance", "strike"]).iloc[0]
-        selected[symbol] = dict(contractSymbol=row.contractSymbol, expiry=expiry, strike=float(row.strike),
-                                bid=float(row.bid), ask=float(row.ask), fetched_utc=datetime.now(timezone.utc).isoformat())
+        selected[symbol] = select_put(frame, symbol, expiry, spots[symbol], market_day)
     return expiry, selected
 
 

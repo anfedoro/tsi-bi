@@ -18,7 +18,7 @@ export function compare(data, weights, coverage, shock, limit, budget) {
       return {
         ticker: p.ticker, count, strike: put.strike,
         covered: p.shares ? count * 10000 / p.shares : 0,
-        cost: count * (put.ask * 100 + data.entry_fee_per_contract_usd),
+        cost: count * ((put.premium ?? put.ask) * 100 + data.entry_fee_per_contract_usd),
         payout: move => count * 100 * Math.max(0, put.strike - p["Close (USD)"] * (1 + p.response * move))
       };
     });

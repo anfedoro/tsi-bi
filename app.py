@@ -108,8 +108,9 @@ def source_details(data, positions, puts, selected):
                         [[s, r.sector, r["Provider sector"], f"${r['Close (USD)']:,.2f}"]
                          for s, r in positions.iterrows()], "Holdings and sector definitions")
     if selected == "Put quotes":
-        return table(["Contract", "Bid", "Ask", "Strike", "Snapshot (UTC)"],
-                        [[r.contractSymbol, f"${r.bid:.2f}", f"${r.ask:.2f}", money(r.strike), r.fetched_utc[:19]]
+        return table(["Contract", "Basis", "Premium", "Strike", "Trade or fetch (UTC)"],
+                        [[r.contractSymbol, r.get("basis", "Ask"), f"${r.get('premium', r.ask):.2f}",
+                          f"${r.strike:.2f}", (r.get("trade_utc") or r.fetched_utc)[:19]]
                          for _, r in puts.iterrows()], "Selected put quotes")
     return html.Section([html.H2("Data and assumptions"),
                   html.P(f"Yahoo Finance via yfinance. Price session {data['valuation_date']}. "
@@ -117,7 +118,7 @@ def source_details(data, positions, puts, selected):
                          f"price observations from {data['history_start']} to {data['history']['dates'][-1]}. Cash earns zero."),
                   html.P("Each group’s price change equals the reference shock times its specified response. "
                          + " · ".join(f"{k} × {v:g}" for k, v in data["sector_response_assumptions"].items())),
-                  html.P(f"Entry uses the ask and {money(data['entry_fee_per_contract_usd'])} per contract. "
+                  html.P(f"Entry uses the ask or a same-session trade estimate plus {money(data['entry_fee_per_contract_usd'])} per contract. "
                          "Each contract covers 100 shares. On expiry the payoff per covered share is the positive "
                          "part of strike minus closing price. Future dividends, interest, taxes and exit costs are excluded.")
                   ], className="panel source")
@@ -138,6 +139,8 @@ def load_feed(mode, tick, clicks):
     if not data:
         return {"mode":mode}, error + " Retry or select Historical replay.", ["Yahoo Finance", "Unavailable"]
     warning = f"{error} Showing the last successful update. " if error else ""
+    if any(p.get("basis") == "Last trade" for p in data["puts"].values()):
+        warning += "Put costs estimated from last trades. "
     message = (warning + f"5-min bar {data['market_bar'][11:16]} New York · "
                f"Retrieved {data['fetched_utc'][:16].replace('T',' ')} UTC · Checks every 5 min · Quotes may be delayed")
     return {"mode":mode, "snapshot":data}, message, html.Strong(data["valuation_date"])

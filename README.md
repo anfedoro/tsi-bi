@@ -8,7 +8,9 @@ A decision dashboard for a portfolio manager comparing equity protection against
 
 The website runs the scenario equations in `web/model.mjs`. Its GitHub Actions workflow requests new Yahoo data every 15 minutes on weekdays between 13:07 and 21:52 UTC. Runs can be delayed. **Check for updates** reads the latest published snapshot. The page also checks for updates every five minutes while visible in Yahoo mode. The market bar time and retrieval time identify the data actually displayed. Scheduled failures leave the last successful deployment in place.
 
-The local Python app can request Yahoo prices directly. Both versions use a hypothetical client mandate, historical covariance and deterministic expiry payoffs. There is no trained forecasting model.
+The local Python app can request Yahoo prices directly. Both versions use a hypothetical client mandate, historical covariance and deterministic expiry payoffs. There is no trained forecasting model. In **Data & method**, change the reference shock to follow the calculation from stock prices to the target hedge's net result.
+
+Both dashboards select the nearest usable standard put within 5% of the target strike at the first common expiry at least 30 days ahead. If Yahoo reports no usable ask for that strike, the last trade from the same New York session serves as an estimate. The dashboard identifies these estimates. They may differ from executable prices. When a matching option is missing, the website updates equity history and exposure but withholds the hedge comparison.
 
 ## Run the dashboard
 
@@ -21,7 +23,7 @@ uv run --no-sync python app.py
 
 Open [Portfolio Hedge Lab](http://127.0.0.1:8050/). The included dated snapshot runs offline after dependency installation. Change the reference shock, loss limit, budget, equity weights and coverage of the quoted holdings. Press Tab or Enter after editing. All comparisons use the same starting capital and cash reserve. The banner selects the lowest-cost qualifying choice among the three proposals. The specified loss limit applies to one stress at expiry.
 
-## Explore the two modes
+## Explore the two modes in local Dash
 
 - **Historical replay** loads the archived equity and option inputs with no network request. The observed-history chart opens on six months of adjusted daily prices. Choose another range or edit the starting allocation to see how an unhedged buy-and-hold portfolio would have moved over that window.
 - **Latest from Yahoo Finance** retrieves regular-session 5-minute equity bars, adjusted daily histories and new put quotes for the configured symbols. The default history view follows the latest common session. The source panel shows the common bar time in New York and retrieval time in UTC. The timer polls every five minutes while selected; the refresh button can request an earlier check (30-second minimum between attempts). Prices can be delayed or belong to the previous session.

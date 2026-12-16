@@ -45,7 +45,7 @@ def compare(weights, coverage, shock, loss_limit, budget, snapshot=DATA):
     paths, rows, details = {}, [], []
     for name, scale in STRATEGIES.items():
         counts = np.floor(shares.loc[quotes] * coverage * scale / 100).astype(int)
-        cost = float((counts * (100 * puts.ask + snapshot["entry_fee_per_contract_usd"])).sum())
+        cost = float((counts * (100 * puts.get("premium", puts.ask) + snapshot["entry_fee_per_contract_usd"])).sum())
         payout = ((puts.strike - terminal[quotes]).clip(lower=0) * counts * 100).sum(axis=1)
         pnl = baseline + payout - cost
         point = float(pnl.iloc[-1])

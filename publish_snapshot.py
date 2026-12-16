@@ -11,7 +11,8 @@ def build():
     try:
         snapshot = fetch_market()
         if snapshot["option_error"]:
-            raise ValueError(snapshot["option_error"])
+            print("::warning::Publishing equities only. No usable matching put quotes.")
+            snapshot["option_error"] = "No matching put prices for this session. Price history and exposure remain available."
         print("Yahoo bar", snapshot["market_bar"], "expiry", snapshot["selected_expiry"])
     except Exception as error:
         print(f"::warning::Yahoo refresh failed ({type(error).__name__})")
@@ -22,7 +23,9 @@ def build():
         try:
             with urlopen("https://anfedoro.github.io/tsi-bi/data/latest.json", timeout=10) as response:
                 previous = json.load(response)
-            if previous["fetched_utc"] > snapshot["fetched_utc"]:
+            if previous["fetched_utc"] > snapshot["fetched_utc"] and all(
+                p.get("premium", 0) > 0 for p in previous["puts"].values()
+            ):
                 snapshot = previous
         except (OSError, ValueError, KeyError):
             pass

@@ -6,7 +6,7 @@
   <title>Portfolio Hedge Lab</title>
   <link rel="stylesheet" href="./web/site.css">
   <script defer src="https://cdn.plot.ly/plotly-basic-4.1.1.min.js"></script>
-  <script type="module" src="./web/site.js"></script>
+  <script type="module" src="./web/site.js?v=2"></script>
 </head>
 <body>
 <main>
@@ -54,7 +54,7 @@
       <select id="period"><option id="session" value="session" disabled>Latest session</option><option value="1">1 month</option><option value="6" selected>6 months</option><option value="all">All daily data</option></select>
     </label>
     <p id="performance"></p><div class="plot" id="prices"></div>
-    <p>Buy and hold from the first date shown, using adjusted closes and a fixed cash reserve.</p>
+    <p id="history-note"></p>
   </article></section>
   <section id="holdings" hidden><div class="columns">
     <article><h2>Equity allocation</h2><p id="capital"></p><div class="fields" id="weights"></div>
@@ -65,7 +65,8 @@
     </article>
   </div></section>
   <section id="sources" hidden><div class="columns">
-    <article><h2>Equity closes</h2><div id="equities"></div><p id="observations"></p></article>
+    <article><h2>Equity prices and scenario</h2><div id="equities"></div><p id="observations"></p>
+      <p id="breakdown"></p></article>
     <article><h2>Protective puts</h2><div id="quotes"></div><p id="method"></p>
       <p>Expiry payoff per covered share equals the positive part of strike minus stressed price. Future dividends, financing, taxes and exit fees are excluded.</p>
       <p>Yahoo Finance via yfinance. The latest snapshot updates periodically during US trading hours. Prices can be delayed.</p>

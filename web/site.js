@@ -1,9 +1,10 @@
-import {compare, exposure} from "./model.mjs";
+import {compare, exposure} from "./model.mjs?v=2";
 
 const el = id => document.getElementById(id);
 const usd = new Intl.NumberFormat("en-US", {style: "currency", currency: "USD", maximumFractionDigits: 0});
 const money = v => usd.format(Math.abs(v) < 0.000001 ? 0 : v);
 const percent = v => `${v.toFixed(1)}%`;
+const price = v => "$" + v.toFixed(2);
 const value = id => el(id).valueAsNumber;
 let data, archive, latest;
 let view = "decision";
@@ -68,7 +69,9 @@ function showDecision(rows, shock, limit, budget) {
     const best = rows.filter(r => r.funded).reduce((a,b) => a.pnl >= b.pnl ? a : b);
     note = `${best.name} gives the best funded outcome and exceeds the loss limit by ${money(-limit - best.pnl)}.`;
     const near = rows.find(r => r.cost > budget && r.pnl + limit >= -1e-6);
-    if (near) note += ` ${near.name} needs ${money(near.cost - budget)} more budget to qualify.`;
+    if (near) note += near.cost > data.capital_usd * data.cash_reserve
+      ? ` ${near.name} exceeds the cash reserve.`
+      : ` ${near.name} needs ${money(near.cost - budget)} more budget to qualify.`;
   }
   el("summary").hidden = false;
   el("summary").classList.toggle("exception", !winner);
@@ -106,6 +109,7 @@ function showHistory(weights) {
   const period = el("period").value;
   const intraday = period === "session";
   const history = intraday ? data.session : data.history;
+  el("history-note").textContent = `Buy and hold from the first price shown with fixed cash. Uses ${intraday ? "5-minute closing prices" : "adjusted daily closes"}. No options are included.`;
   const cutoff = new Date(history.dates.at(-1).slice(0,10));
   if (!intraday && period !== "all") cutoff.setUTCMonth(cutoff.getUTCMonth() - Number(period));
   const start = intraday || period === "all" ? 0 : history.dates.findIndex(d => d > cutoff.toISOString().slice(0,10));
@@ -118,7 +122,7 @@ function showHistory(weights) {
   el("performance").textContent = `${dates[0]} to ${dates.at(-1)} · ${money(data.capital_usd)} to ${money(values.at(-1))} (${percent(100*(values.at(-1)/data.capital_usd-1))})`;
   plot("prices", [{x:dates, y:values, mode:values.length === 1 ? "markers" : "lines", line:{color:"#006d69",width:3},
     hovertemplate:"%{x} · $%{y:,.0f}<extra></extra>"}], {
-    xaxis:{tickformat:intraday ? "%H:%M" : "%b %Y",nticks:6,title:{text:intraday ? "New York time" : "Trading date"}},
+    xaxis:{tickformat:intraday ? "%H:%M" : period === "1" ? "%d %b" : "%b %Y",nticks:6,title:{text:intraday ? "New York time" : "Trading date"}},
     yaxis:{tickformat:"~s",title:{text:"Portfolio value (USD)"}}
   });
 }
@@ -134,13 +138,19 @@ function showExposure(weights) {
   })),{barmode:"group",yaxis:{automargin:true,autorange:"reversed"},xaxis:{ticksuffix:"%"}});
 }
 
-function showSources() {
-  table("equities",["Ticker","Stress group","Price","Response"],data.positions.map(p => [
-    p.ticker,p.sector,`$${p["Close (USD)"].toFixed(2)}`,`×${data.sector_response_assumptions[p.sector]}`]));
-  table("quotes",["Contract","Strike","Bid","Ask"],Object.values(data.puts).map(p=>[
-    p.contractSymbol,money(p.strike),p.bid.toFixed(2),p.ask.toFixed(2)]));
-  el("observations").textContent = `${data.common_observations} daily adjusted prices per holding from ${data.history_start} through ${data.history.dates.at(-1)}. Group price changes equal the reference shock times the response.`;
-  el("method").textContent = `Entry uses the ask plus ${money(data.entry_fee_per_contract_usd)} per contract. Each contract covers 100 shares through ${data.selected_expiry}.`;
+function showSources(rows, shock) {
+  table("equities",["Ticker","Group","Price","Response","At expiry"],data.positions.map(p => {
+    const response = data.sector_response_assumptions[p.sector];
+    return [p.ticker,p.sector,price(p["Close (USD)"]),`×${response}`,price(p["Close (USD)"] * (1 + shock / 100 * response))];
+  }));
+  table("quotes",["Contract","Strike","Premium","Basis"],Object.values(data.puts).map(p=>[
+    p.contractSymbol,price(p.strike),price(p.premium ?? p.ask),
+    p.trade_utc ? `Trade ${p.trade_utc.slice(11,16)} UTC` : "Ask"]));
+  el("observations").textContent = `${data.common_observations} daily adjusted prices per holding from ${data.history_start} through ${data.history.dates.at(-1)}. Each stock moves by ${shock}% times its group response.`;
+  el("method").textContent = `Each contract costs 100 times the premium plus ${money(data.entry_fee_per_contract_usd)}. Where the ask is missing, a same-session trade estimates the premium. Execution prices may differ.`;
+  const target = rows[2];
+  const payout = target.legs.reduce((sum,leg)=>sum + leg.payout(shock/100),0);
+  el("breakdown").textContent = `Target cover at expiry. Stocks ${money(rows[0].pnl)} + put payout ${money(payout)} - entry cost ${money(target.cost)} = ${money(target.pnl)} (rounded).`;
 }
 
 function render() {
@@ -156,7 +166,6 @@ function render() {
   const shock = value("shock"), limit = value("loss"), budget = value("budget");
   const total = weights.reduce((sum,w)=>sum+w,0);
   el("capital").textContent = `${money(data.capital_usd)} total · ${money(data.capital_usd * data.cash_reserve)} cash · Weights ${percent(total)} of 100%`;
-  if (view === "sources") return showSources();
   if (!el("mandate").checkValidity() || Math.abs(total - 100) > 1e-7) {
     el("error").textContent = "Check your inputs. Equity weights must total 100%, coverage must be 0–100%, and entry budget cannot exceed the cash reserve.";
     el("error").hidden = false;
@@ -166,10 +175,19 @@ function render() {
   }
   if (view === "history") return showHistory(weights);
   if (view === "exposure") return showExposure(weights);
+  const expired = data === latest && data.selected_expiry < new Date().toLocaleDateString("sv-SE",{timeZone:"America/New_York"});
+  if (data.option_error || expired) {
+    el("error").textContent = data.option_error || "Saved puts have expired. Check for updated quotes.";
+    el("error").hidden = false;
+    el("contracts").replaceChildren();
+    current.hidden = view !== "holdings";
+    return;
+  }
   const rows = compare(data,weights,coverage,shock,limit,budget);
+  if (view === "sources") return showSources(rows,shock);
   if (view === "holdings") {
     table("contracts",["Proposal","Ticker","Count","Covered","Strike"],rows.slice(1).flatMap(
-      r=>r.legs.map(l=>[r.name,l.ticker,l.count,percent(l.covered),money(l.strike)])));
+      r=>r.legs.map(l=>[r.name,l.ticker,l.count,percent(l.covered),price(l.strike)])));
   } else showDecision(rows,shock,limit,budget);
 }
 
@@ -197,7 +215,8 @@ function displaySnapshot() {
   if (data) {
     const stamp = live ? `Yahoo · ${data.market_bar.slice(0,16).replace("T"," ")} New York · Fetched ${data.fetched_utc.slice(0,16).replace("T"," ")} UTC`
                        : `Historical replay · ${data.valuation_date}`;
-    el("snapshot").textContent = `${stamp} · Expiry ${data.selected_expiry}`;
+    el("snapshot").textContent = stamp + (data.selected_expiry ? ` · Expiry ${data.selected_expiry}` : " · Equities only");
+    if (Object.values(data.puts).some(p=>p.basis === "Last trade")) el("snapshot").textContent += " · Put costs estimated from last trades";
     if (live && Date.now() - Date.parse(data.fetched_utc) > 3600000) el("snapshot").textContent += " · Saved quotes over 1 hour old";
   } else el("snapshot").textContent = "Loading Yahoo snapshot…";
   render();
@@ -208,11 +227,13 @@ async function refresh() {
   fetching = true;
   el("refresh").disabled = true;
   try {
-    latest = await readFile("latest");
+    const next = await readFile("latest");
+    if (!next.option_error && !Object.keys(archive.puts).every(t=>next.puts[t]?.premium > 0)) throw new Error("Missing premium");
+    latest = next;
     if (el("mode").value === "latest") displaySnapshot();
   } catch {
     if (el("mode").value === "latest") el("snapshot").textContent = latest
-      ? `Update failed · Saved prices from ${latest.valuation_date} · Expiry ${latest.selected_expiry}`
+      ? `Update failed · Saved prices from ${latest.valuation_date} · See Data & method for premium sources`
       : "Yahoo snapshot unavailable. Choose Historical replay or retry.";
   } finally {
     fetching = false;
