@@ -69,7 +69,7 @@ slides = [
 ]
 pdf = canvas.Canvas(str(web/"Hedge-Lab-TSI.pdf"), pagesize=(960,540), pageCompression=1)
 pdf.setTitle("Portfolio Hedge Lab | Business Intelligence and Data Visualisation")
-pdf.setAuthor("Andrei Fedorov")
+pdf.setAuthor("Andrejs Fjodorovs")
 def label(x,y,s,size=18,color=ink,bold=False,right=False):
     pdf.setFillColor(HexColor(color))
     pdf.setFont("Helvetica-Bold" if bold else "Helvetica", size)
@@ -151,7 +151,7 @@ for n,(topic,title,lead,items,note,cta,url) in enumerate(slides,1):
     label(50,488,cta+"  >",17,navy,True)
     pdf.linkURL(base+link,(46,43,330,75),relative=0)
     pdf.linkURL(base+link,(45,153,915,344),relative=0)
-    label(910,488,"Andrei Fedorov",16,muted,False,True)
+    label(910,488,"Andrejs Fjodorovs",16,muted,False,True)
     if n==8:
         label(50,452,"Sources include Yahoo Finance via yfinance, Fidelity Protective Put and TSI course lectures.",14,muted)
     rect(0,508,480,32,navy)
@@ -185,7 +185,7 @@ pdf.save()
     {"".join(parts)}
   </main>
   <nav aria-label="Slide controls">
-    <span>Andrei Fedorov</span>
+    <span>Andrejs Fjodorovs</span>
     <a href="Hedge-Lab-TSI.pdf" download>Download PDF</a>
     <button id="prev" aria-label="Previous slide">&#8592;</button>
     <output id="page" aria-label="Slide number">1 / {len(slides)}</output>
